@@ -260,3 +260,29 @@
 })();
 
 
+
+
+// Tono continuo del recorrido: cambia con el avance del scroll.
+(() => {
+  const section = document.querySelector('#recorrido');
+  const art = section?.querySelector('.story-art');
+  if (!section || !art) return;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  art.style.transition = reduced ? 'none' : 'filter .18s linear, background .8s ease';
+  let queued = false;
+  const update = () => {
+    const rect = section.getBoundingClientRect();
+    const travel = Math.max(1, rect.height - innerHeight);
+    const progress = Math.max(0, Math.min(1, -rect.top / travel));
+    art.style.filter = `hue-rotate(${Math.round(progress * 220)}deg)`;
+    queued = false;
+  };
+  const queue = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(update);
+  };
+  addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', queue, { passive: true });
+  update();
+})();
