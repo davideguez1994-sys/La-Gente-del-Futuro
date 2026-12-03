@@ -103,227 +103,61 @@
   document.querySelectorAll('.pillars,.service-grid,.content-grid').forEach(group=>[...group.children].forEach((item,i)=>item.style.transitionDelay=`${Math.min(i*90,360)}ms`));
 })();
 (() => {
-  const track = document.querySelector("#stories-track");
+  const track = document.querySelector('#stories-track');
   if (!track) return;
-  const previous = document.querySelector("[data-stories-prev]");
-  const next = document.querySelector("[data-stories-next]");
-  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const cards = () => [...track.querySelectorAll(".content-card:not(.hidden)")];
-  const move = (direction) => {
-    const first = cards()[0];
-    if (!first) return;
-    const gap = parseFloat(getComputedStyle(track).columnGap || getComputedStyle(track).gap) || 0;
-    const end = track.scrollWidth - track.clientWidth;
-    const atEnd = track.scrollLeft >= end - 8;
-    const target = direction > 0 && atEnd ? 0 : direction < 0 && track.scrollLeft <= 8 ? end : track.scrollLeft + direction * (first.getBoundingClientRect().width + gap);
-    track.scrollTo({ left: Math.max(0, target), behavior: reducedMotion ? "auto" : "smooth" });
-  };
-  previous?.addEventListener("click", () => move(-1));
-  next?.addEventListener("click", () => move(1));
-  track.addEventListener("keydown", (event) => {
-    if (event.key === "ArrowRight") { event.preventDefault(); move(1); }
-    if (event.key === "ArrowLeft") { event.preventDefault(); move(-1); }
-  });
-  document.addEventListener("stories:filtered", () => track.scrollTo({ left: 0, behavior: reducedMotion ? "auto" : "smooth" }));
-  let paused = false;
-  track.addEventListener("pointerenter", () => { paused = true; });
-  track.addEventListener("pointerleave", () => { paused = track.contains(document.activeElement); });
-  track.addEventListener("focusin", () => { paused = true; });
-  track.addEventListener("focusout", () => { requestAnimationFrame(() => { paused = track.contains(document.activeElement); }); });
-  if (!reducedMotion) window.setInterval(() => {
-  const track = document.querySelector("#stories-track");
-  if (!track) return;
-  const previous = document.querySelector("[data-stories-prev]");
-  const next = document.querySelector("[data-stories-next]");
-  const controls = document.querySelector(".stories-controls");
-  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
-  const originals = () => [...track.querySelectorAll(".content-card:not([data-carousel-copy])")];
-  const visibleOriginals = () => originals().filter(card => !card.classList.contains("hidden"));
-  const gapSize = () => parseFloat(getComputedStyle(track).columnGap || getComputedStyle(track).gap) || 0;
-  const loopWidth = () => {
-    const cards = visibleOriginals();
-    if (cards.length < 2) return 0;
-    const first = cards[0], last = cards[cards.length - 1];
-    return last.offsetLeft - first.offsetLeft + last.offsetWidth + gapSize();
-  };
-  const copies = document.createDocumentFragment();
-  originals().forEach(card => {
-    const copy = card.cloneNode(true);
-    copy.dataset.carouselCopy = "true";
-    copy.setAttribute("aria-hidden", "true");
-    copy.setAttribute("inert", "");
-    copy.classList.add("visible");
-    copies.appendChild(copy);
-  });
-  track.appendChild(copies);
+  const previous = document.querySelector('[data-stories-prev]');
+  const next = document.querySelector('[data-stories-next]');
+  const controls = document.querySelector('.stories-controls');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const originals = () => [...track.querySelectorAll('.content-card:not([data-carousel-copy])')];
   let hovering = false, focused = false, dragging = false, resumeAt = 0;
-  const paused = () => hovering || focused || dragging || performance.now() < resumeAt || document.hidden || reduceMotion.matches;
-  const step = direction => {
-    const width = loopWidth();
-    const card = visibleOriginals()[0];
-    if (!card) return;
-    resumeAt = performance.now() + 2600;
-    const distance = card.getBoundingClientRect().width + gapSize();
-    if (direction < 0 && track.scrollLeft < 8 && width) track.scrollLeft = width;
-    track.scrollBy({ left: direction * distance, behavior: reduceMotion.matches ? "auto" : "smooth" });
-  };
-  previous?.addEventListener("click", () => step(-1));
-  next?.addEventListener("click", () => step(1));
-  track.addEventListener("keydown", event => {
-    if (event.key === "ArrowRight") { event.preventDefault(); step(1); }
-    if (event.key === "ArrowLeft") { event.preventDefault(); step(-1); }
-  });
-  track.addEventListener("pointerenter", () => { hovering = true; });
-  track.addEventListener("pointerleave", () => { hovering = false; });
-  controls?.addEventListener("pointerenter", () => { hovering = true; });
-  controls?.addEventListener("pointerleave", () => { hovering = false; });
-  track.addEventListener("focusin", () => { focused = true; });
-  track.addEventListener("focusout", () => requestAnimationFrame(() => {
-  const track = document.querySelector("#stories-track");
-  if (!track) return;
-  const previous = document.querySelector("[data-stories-prev]");
-  const next = document.querySelector("[data-stories-next]");
-  const controls = document.querySelector(".stories-controls");
-  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
-  const originals = () => [...track.querySelectorAll(".content-card:not([data-carousel-copy])")];
-  const visibleOriginals = () => originals().filter(card => !card.classList.contains("hidden"));
-  const gapSize = () => parseFloat(getComputedStyle(track).columnGap || getComputedStyle(track).gap) || 0;
-  const loopWidth = () => {
-    const cards = visibleOriginals();
-    if (cards.length < 2) return 0;
-    const first = cards[0], last = cards[cards.length - 1];
-    return last.offsetLeft - first.offsetLeft + last.offsetWidth + gapSize();
-  };
-  const copies = document.createDocumentFragment();
-  originals().forEach(card => {
+  const copies = originals().map(card => {
     const copy = card.cloneNode(true);
-    copy.dataset.carouselCopy = "true";
-    copy.setAttribute("aria-hidden", "true");
-    copy.setAttribute("inert", "");
-    copy.classList.add("visible");
-    copies.appendChild(copy);
+    copy.dataset.carouselCopy = 'true'; copy.setAttribute('aria-hidden', 'true'); copy.setAttribute('inert', ''); copy.classList.add('visible');
+    return copy;
   });
-  track.appendChild(copies);
-  let hovering = false, focused = false, dragging = false, resumeAt = 0, animationRunning = false;
+  copies.forEach(copy => track.append(copy));
+  const visibleOriginals = () => originals().filter(card => !card.classList.contains('hidden'));
+  const gapSize = () => parseFloat(getComputedStyle(track).columnGap || getComputedStyle(track).gap) || 0;
+  const cycleWidth = () => { const visible = visibleOriginals(); if (visible.length < 2) return 0; const first = visible[0], clone = copies[originals().indexOf(first)]; return clone ? clone.offsetLeft - first.offsetLeft : 0; };
+  const syncCopies = () => originals().forEach((card, i) => copies[i]?.classList.toggle('hidden', card.classList.contains('hidden')));
   const paused = () => hovering || focused || dragging || performance.now() < resumeAt || document.hidden || reduceMotion.matches;
-  const step = direction => {
-    const width = loopWidth();
-    const card = visibleOriginals()[0];
-    if (!card) return;
-    resumeAt = performance.now() + 2600;
-    const distance = card.getBoundingClientRect().width + gapSize();
-    if (direction < 0 && track.scrollLeft < 8 && width) track.scrollLeft = width;
-    track.scrollBy({ left: direction * distance, behavior: reduceMotion.matches ? "auto" : "smooth" });
-  };
-  previous?.addEventListener("click", () => step(-1));
-  next?.addEventListener("click", () => step(1));
-  track.addEventListener("keydown", event => {
-    if (event.key === "ArrowRight") { event.preventDefault(); step(1); }
-    if (event.key === "ArrowLeft") { event.preventDefault(); step(-1); }
-  });
-  track.addEventListener("pointerenter", () => { hovering = true; });
-  track.addEventListener("pointerleave", () => { hovering = false; });
-  controls?.addEventListener("pointerenter", () => { hovering = true; });
-  controls?.addEventListener("pointerleave", () => { hovering = false; });
-  track.addEventListener("focusin", () => { focused = true; });
-  track.addEventListener("focusout", () => requestAnimationFrame(() => { focused = track.contains(document.activeElement); }));
-  let dragX = 0, dragScroll = 0;
-  track.addEventListener("pointerdown", event => {
-    if (event.pointerType !== "mouse" || event.button !== 0 || event.target.closest("a,button")) return;
-    dragging = true; dragX = event.clientX; dragScroll = track.scrollLeft; track.classList.add("is-dragging");
-  });
-  window.addEventListener("pointermove", event => {
-    if (!dragging) return;
-    track.scrollLeft = dragScroll - (event.clientX - dragX);
-    if (Math.abs(event.clientX - dragX) > 4) event.preventDefault();
-  }, { passive: false });
-  window.addEventListener("pointerup", () => { dragging = false; track.classList.remove("is-dragging"); });
-  document.addEventListener("stories:filtered", () => { track.scrollLeft = 0; resumeAt = performance.now() + 1200; });
+  const step = direction => { const card = visibleOriginals()[0]; if (!card) return; const cycle = cycleWidth(), distance = card.getBoundingClientRect().width + gapSize(); resumeAt = performance.now() + 1800; if (direction < 0 && track.scrollLeft < 8 && cycle) track.scrollLeft = cycle; track.scrollBy({ left: direction * distance, behavior: reduceMotion.matches ? 'auto' : 'smooth' }); };
+  previous?.addEventListener('click', () => step(-1)); next?.addEventListener('click', () => step(1));
+  track.addEventListener('keydown', event => { if (event.key === 'ArrowRight') { event.preventDefault(); step(1); } if (event.key === 'ArrowLeft') { event.preventDefault(); step(-1); } });
+  track.addEventListener('pointerenter', () => { hovering = true; }); track.addEventListener('pointerleave', () => { hovering = false; });
+  controls?.addEventListener('pointerenter', () => { hovering = true; }); controls?.addEventListener('pointerleave', () => { hovering = false; });
+  track.addEventListener('focusin', () => { focused = true; }); track.addEventListener('focusout', () => requestAnimationFrame(() => { focused = track.contains(document.activeElement); }));
+  track.addEventListener('pointerdown', event => { if (event.pointerType !== 'mouse' || event.button !== 0 || event.target.closest('a,button')) return; dragging = true; track.dataset.dragX = String(event.clientX); track.dataset.dragScroll = String(track.scrollLeft); track.classList.add('is-dragging'); });
+  window.addEventListener('pointermove', event => { if (!dragging) return; track.scrollLeft = Number(track.dataset.dragScroll) - (event.clientX - Number(track.dataset.dragX)); if (event.cancelable) event.preventDefault(); }, { passive: false });
+  window.addEventListener('pointerup', () => { dragging = false; track.classList.remove('is-dragging'); });
+  document.addEventListener('stories:filtered', () => { syncCopies(); track.scrollLeft = 0; resumeAt = performance.now() + 1000; });
   let previousTime = performance.now();
-  const animate = now => {
-    if (reduceMotion.matches) { animationRunning = false; return; }
-    const delta = Math.min((now - previousTime) / 1000, 0.04);
-    previousTime = now;
-    const cycle = loopWidth();
-    if (cycle > 0 && !paused()) {
-      track.scrollLeft += 24 * delta;
-      if (track.scrollLeft >= cycle) track.scrollLeft -= cycle;
-    }
-    requestAnimationFrame(animate);
-  };
-  const runAnimation = () => {
-    if (animationRunning || reduceMotion.matches) return;
-    animationRunning = true; previousTime = performance.now(); requestAnimationFrame(animate);
-  };
-  reduceMotion.addEventListener?.("change", () => { if (reduceMotion.matches) track.scrollLeft = 0; else runAnimation(); });
-  runAnimation();
+  const animate = now => { const delta = Math.min((now - previousTime) / 1000, 0.04); previousTime = now; const cycle = cycleWidth(); if (!paused() && cycle > 0) { track.scrollLeft += 24 * delta; if (track.scrollLeft >= cycle) track.scrollLeft -= cycle; } requestAnimationFrame(animate); };
+  if (!reduceMotion.matches) requestAnimationFrame(animate);
+  reduceMotion.addEventListener?.('change', () => { if (!reduceMotion.matches) { previousTime = performance.now(); requestAnimationFrame(animate); } });
 })();
 
-
-
-
-// Tono continuo del recorrido: cambia con el avance del scroll.
-(() => {
-  const section = document.querySelector('#recorrido');
-  const art = section?.querySelector('.story-art');
-  if (!section || !art) return;
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  art.style.transition = reduced ? 'none' : 'filter .18s linear, background .8s ease';
-  let queued = false;
-  const update = () => {
-    const rect = section.getBoundingClientRect();
-    const travel = Math.max(1, rect.height - innerHeight);
-    const progress = Math.max(0, Math.min(1, -rect.top / travel));
-    art.style.filter = `hue-rotate(${Math.round(progress * 220)}deg)`;
-    queued = false;
-  };
-  const queue = () => {
-    if (queued) return;
-    queued = true;
-    requestAnimationFrame(update);
-  };
-  addEventListener('scroll', queue, { passive: true });
-  addEventListener('resize', queue, { passive: true });
-  update();
-})();
-
-
-// La ilustración orbital avanza con el scroll de la sección.
+// Las órbitas y el tono avanzan al mismo ritmo que el scroll de la sección.
 (() => {
   const section = document.querySelector('#recorrido');
   const art = section?.querySelector('.story-art');
   const orbitA = art?.querySelector('.story-orbit-a');
   const orbitB = art?.querySelector('.story-orbit-b');
   if (!section || !art || !orbitA || !orbitB) return;
-
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const style = document.createElement('style');
-  style.textContent = ".story-art{filter:hue-rotate(calc(var(--scroll-progress,0)*280deg));will-change:filter;transition:background .8s ease,filter .12s linear}.story-orbit{will-change:rotate}.story-orbit::after{content:'';position:absolute;left:50%;top:-4px;width:8px;height:8px;transform:translateX(-50%);border-radius:50%;background:#9bd7ff;box-shadow:0 0 10px 3px #55aaffaa}.story-orbit-b::after{width:7px;height:7px;background:#39ffb0;box-shadow:0 0 10px 3px #39ff8888}@media(prefers-reduced-motion:reduce){.story-art{will-change:auto}.story-orbit{will-change:auto}}";
-  document.head.append(style);
-  let queued = false;
-  const clamp = value => Math.max(0, Math.min(1, value));
+  style.textContent = '.story-art{will-change:filter}.story-orbit{will-change:rotate}.story-orbit::after{content:"";position:absolute;left:50%;top:-4px;width:9px;height:9px;transform:translateX(-50%);border-radius:50%;background:#b8e9ff;box-shadow:0 0 14px 4px #55aaffcc}.story-orbit-b::after{width:8px;height:8px;background:#53ffc0;box-shadow:0 0 14px 4px #39ff88bb}';
+  document.head.append(style); let queued = false;
   const update = () => {
     const start = section.getBoundingClientRect().top + window.scrollY;
     const travel = Math.max(1, section.offsetHeight - window.innerHeight);
-    const progress = clamp((window.scrollY - start) / travel);
-    art.style.setProperty('--scroll-progress', progress.toFixed(4));
-    art.style.filter = 'hue-rotate(' + Math.round(progress * 300) + 'deg)';
-    if (!reduceMotion.matches) {
-      orbitA.style.rotate = (progress * 360).toFixed(2) + 'deg';
-      orbitB.style.rotate = (progress * -540).toFixed(2) + 'deg';
-    } else {
-      orbitA.style.rotate = '0deg';
-      orbitB.style.rotate = '0deg';
-    }
+    const progress = Math.max(0, Math.min(1, (window.scrollY - start) / travel));
+    art.style.filter = 'hue-rotate(' + Math.round(progress * 360) + 'deg)'; art.style.setProperty('--scroll-progress', progress.toFixed(4));
+    if (!reduceMotion.matches) { orbitA.style.rotate = (progress * 720).toFixed(2) + 'deg'; orbitB.style.rotate = (progress * -1080).toFixed(2) + 'deg'; } else { orbitA.style.rotate = '0deg'; orbitB.style.rotate = '0deg'; }
     queued = false;
   };
-  const queueUpdate = () => {
-    if (queued) return;
-    queued = true;
-    requestAnimationFrame(update);
-  };
-  window.addEventListener('scroll', queueUpdate, { passive: true });
-  window.addEventListener('resize', queueUpdate, { passive: true });
-  reduceMotion.addEventListener?.('change', queueUpdate);
-  update();
+  const queue = () => { if (queued) return; queued = true; requestAnimationFrame(update); };
+  window.addEventListener('scroll', queue, { passive: true }); window.addEventListener('resize', queue, { passive: true });
+  reduceMotion.addEventListener?.('change', queue); update();
 })();
