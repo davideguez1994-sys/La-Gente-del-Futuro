@@ -286,3 +286,44 @@
   addEventListener('resize', queue, { passive: true });
   update();
 })();
+
+
+// La ilustración orbital avanza con el scroll de la sección.
+(() => {
+  const section = document.querySelector('#recorrido');
+  const art = section?.querySelector('.story-art');
+  const orbitA = art?.querySelector('.story-orbit-a');
+  const orbitB = art?.querySelector('.story-orbit-b');
+  if (!section || !art || !orbitA || !orbitB) return;
+
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const style = document.createElement('style');
+  style.textContent = ".story-art{filter:hue-rotate(calc(var(--scroll-progress,0)*280deg));will-change:filter;transition:background .8s ease,filter .12s linear}.story-orbit{will-change:rotate}.story-orbit::after{content:'';position:absolute;left:50%;top:-4px;width:8px;height:8px;transform:translateX(-50%);border-radius:50%;background:#9bd7ff;box-shadow:0 0 10px 3px #55aaffaa}.story-orbit-b::after{width:7px;height:7px;background:#39ffb0;box-shadow:0 0 10px 3px #39ff8888}@media(prefers-reduced-motion:reduce){.story-art{will-change:auto}.story-orbit{will-change:auto}}";
+  document.head.append(style);
+  let queued = false;
+  const clamp = value => Math.max(0, Math.min(1, value));
+  const update = () => {
+    const start = section.getBoundingClientRect().top + window.scrollY;
+    const travel = Math.max(1, section.offsetHeight - window.innerHeight);
+    const progress = clamp((window.scrollY - start) / travel);
+    art.style.setProperty('--scroll-progress', progress.toFixed(4));
+    art.style.filter = 'hue-rotate(' + Math.round(progress * 300) + 'deg)';
+    if (!reduceMotion.matches) {
+      orbitA.style.rotate = (progress * 360).toFixed(2) + 'deg';
+      orbitB.style.rotate = (progress * -540).toFixed(2) + 'deg';
+    } else {
+      orbitA.style.rotate = '0deg';
+      orbitB.style.rotate = '0deg';
+    }
+    queued = false;
+  };
+  const queueUpdate = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(update);
+  };
+  window.addEventListener('scroll', queueUpdate, { passive: true });
+  window.addEventListener('resize', queueUpdate, { passive: true });
+  reduceMotion.addEventListener?.('change', queueUpdate);
+  update();
+})();
