@@ -142,22 +142,35 @@
 (() => {
   const section = document.querySelector('#recorrido');
   const art = section?.querySelector('.story-art');
-  const orbitA = art?.querySelector('.story-orbit-a');
-  const orbitB = art?.querySelector('.story-orbit-b');
-  if (!section || !art || !orbitA || !orbitB) return;
+  const orbits = art ? [...art.querySelectorAll('.story-orbit')] : [];
+  const steps = section ? [...section.querySelectorAll('.story-step')] : [];
+  if (!section || !art || orbits.length < 2 || steps.length < 2) return;
+
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const style = document.createElement('style');
-  style.textContent = '.story-art{will-change:filter}.story-orbit{will-change:rotate}.story-orbit::after{content:"";position:absolute;left:50%;top:-4px;width:9px;height:9px;transform:translateX(-50%);border-radius:50%;background:#b8e9ff;box-shadow:0 0 14px 4px #55aaffcc}.story-orbit-b::after{width:8px;height:8px;background:#53ffc0;box-shadow:0 0 14px 4px #39ff88bb}';
-  document.head.append(style); let queued = false;
+  style.textContent = '.story-art{will-change:filter}.story-orbit{will-change:rotate!important;transition:rotate .08s linear!important}.story-orbit::after{content:"";position:absolute;left:50%;top:-5px;width:10px;height:10px;transform:translateX(-50%);border-radius:50%;background:#c9f4ff;box-shadow:0 0 16px 5px #55aaffdd}.story-orbit-b::after{width:8px;height:8px;background:#63ffd0;box-shadow:0 0 16px 5px #39ffbddd}';
+  document.head.append(style);
+  let queued = false;
+  const clamp = value => Math.max(0, Math.min(1, value));
   const update = () => {
-    const start = section.getBoundingClientRect().top + window.scrollY;
-    const travel = Math.max(1, section.offsetHeight - window.innerHeight);
-    const progress = Math.max(0, Math.min(1, (window.scrollY - start) / travel));
-    art.style.filter = 'hue-rotate(' + Math.round(progress * 360) + 'deg)'; art.style.setProperty('--scroll-progress', progress.toFixed(4));
-    if (!reduceMotion.matches) { orbitA.style.rotate = (progress * 720).toFixed(2) + 'deg'; orbitB.style.rotate = (progress * -1080).toFixed(2) + 'deg'; } else { orbitA.style.rotate = '0deg'; orbitB.style.rotate = '0deg'; }
+    const focusLine = window.innerHeight * 0.58;
+    const start = steps[0].getBoundingClientRect().top + window.scrollY - focusLine;
+    const end = steps[steps.length - 1].getBoundingClientRect().top + window.scrollY - focusLine;
+    const progress = clamp((window.scrollY - start) / Math.max(1, end - start));
+    const motionScale = reduceMotion.matches ? 0.35 : 1;
+    art.style.filter = 'hue-rotate(' + Math.round(progress * 300) + 'deg)';
+    art.style.setProperty('--scroll-progress', progress.toFixed(4));
+    orbits[0].style.rotate = (progress * 720 * motionScale).toFixed(2) + 'deg';
+    orbits[1].style.rotate = (progress * -1080 * motionScale).toFixed(2) + 'deg';
     queued = false;
   };
-  const queue = () => { if (queued) return; queued = true; requestAnimationFrame(update); };
-  window.addEventListener('scroll', queue, { passive: true }); window.addEventListener('resize', queue, { passive: true });
-  reduceMotion.addEventListener?.('change', queue); update();
+  const queueUpdate = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(update);
+  };
+  window.addEventListener('scroll', queueUpdate, { passive: true });
+  window.addEventListener('resize', queueUpdate, { passive: true });
+  reduceMotion.addEventListener?.('change', queueUpdate);
+  update();
 })();
