@@ -1,0 +1,8 @@
+{
+  "name": "la-gente-del-futuro",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sitio web de La Gente del Futuro",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=20" }
+}

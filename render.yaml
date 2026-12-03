@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: la-gente-del-futuro
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: CONTACT_EMAIL
+        value: info@lagentedelfuturo.com
+      - key: ADMIN_TOKEN
+        generateValue: true
+      - key: OPENAI_MODEL
+        value: gpt-4o-mini
+      - key: SUPABASE_CONTACTS_TABLE
+        value: contacts
